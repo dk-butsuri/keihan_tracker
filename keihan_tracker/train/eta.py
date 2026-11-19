@@ -34,7 +34,7 @@ class EtaHidden(Enum):
 
 @dataclass(frozen=True, slots=True)
 class EtaResult:
-    """推定時刻と、伏せた理由。time の元は公式の発車時刻（stationDepTime）。"""
+    """推定時刻と、伏せた理由。time の元は公式の予定到着時刻（stationDepTime）。"""
     time: datetime | None
     reason: EtaHidden | None
 

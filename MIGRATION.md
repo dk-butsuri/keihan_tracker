@@ -194,8 +194,8 @@ stop = train.get_stop(station)
 owner = stop.train if stop else None
 ```
 
-`StopStationData.time` の中身は変更していません。公式の `stationDepTime`（発車時刻）です。
-`fastest_arrivals` で到着として比べている時刻も、正確にはこの発車時刻です。始発時刻の補完は追加していません（[調査結果](docs/START_TIMES.md)）。
+`StopStationData.time` の中身は変更していません。公式の `stationDepTime`（予定到着時刻）です。
+始発時刻の補完は追加していません（[調査結果](docs/START_TIMES.md)）。
 
 ## バス・予測・表の変更
 
@@ -231,8 +231,8 @@ async with BusClient() as client:
 スナップショットの形式・ファイル名は変更していません。
 
 到着予測は `tracker.eta()` または `estimate_arrival(..., now=...)` へまとめられます。
-`EtaPolicy` で係数・閾値を変え、予測しない理由は `EtaResult.reason` で扱えます。時刻の元は発車時刻です。
+`EtaPolicy` で係数・閾値を変え、予測しない理由は `EtaResult.reason` で扱えます。時刻の元は予定到着時刻です。
 [使い方](docs/USAGE.md#3-遅延を加味した停車駅の時刻の推定) に使い方の例、[比較記録](docs/ETA_SIGNAGE.md) に signage と一致しなかった全件へのリンクがあります。
 
-tabulate への依存を削除しました。`TrainData`・`ActiveTrainData` の文字列表は固定幅になり、時刻の見出しは発車時刻、空だったホーム番線列は省いています。
+tabulate への依存を削除しました。`TrainData`・`ActiveTrainData` の文字列表は固定幅になり、時刻の見出しは到着時刻、空だったホーム番線列は省いています。
 `StationData.__str__` は駅名のままです。パッケージ設定は `setup.py` から `pyproject.toml` に移しました。

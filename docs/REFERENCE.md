@@ -76,7 +76,7 @@ KHTracker(rate_limit: float = 30, snapshot_dir: str | Path | None = None)
 | 項目 | TrainData (予定・終了) | ActiveTrainData (走行中) | 備考 |
 | :--- | :--- | :--- | :--- |
 | **基本情報** | ◎ | ◎ | WDF番号, 編成, 行先など |
-| **ダイヤ情報** | ◎ | ◎ | 停車駅リスト, 発車時刻 |
+| **ダイヤ情報** | ◎ | ◎ | 停車駅リスト, 到着時刻 |
 | **列車種別** | △ **[推定]** | ◎ | 予定/終了の場合、停車駅から推定、ライナーは識別不可 |
 | **進行方向** | △ **[推定]** | ◎ | 予定/終了の場合、始発・終着から推定 |
 | **現在位置** | × | **○** **[一部推定]** | 座標, 停車中判定 |
@@ -93,7 +93,7 @@ KHTracker(rate_limit: float = 30, snapshot_dir: str | Path | None = None)
 - `stop_stations: list[StopStationData]`: 全停車駅のリスト（走行順）
 - `get_stop(station: StationData) -> StopStationData | None`: その駅の停車駅データ。通過・経路外なら None
 - `station in train`: その列車が駅に停車するか。ダイヤなし・通過は False
-- `get_stop_time(station: StationData) -> Optional[datetime]`: その駅の予定発車時刻（公式の stationDepTime）。停車しない駅や、時刻が不明の駅では `None`
+- `get_stop_time(station: StationData) -> Optional[datetime]`: その駅の予定到着時刻（公式の stationDepTime）。停車しない駅や、時刻が不明の駅では `None`
 - `route_stations: list[StopStationData]`: 停車・通過駅のリスト（走行順。一部の通過駅のみが含まれる）
 - `has_premiumcar: Optional[bool]`: プレミアムカーがあるか
 - `delay_minutes: int` 遅延分数（`TrainData` では常に0）
@@ -122,7 +122,7 @@ KHTracker(rate_limit: float = 30, snapshot_dir: str | Path | None = None)
   - `line`: 走っている路線
 - `destination: Optional[StationData]`: 行先駅。位置情報の行先が「00」（行先なし）のときはダイヤの終着駅、ダイヤも無ければ `None`
 - `delay_minutes: int`: 公式の遅延分数（定刻なら0、「2時間以上」なら120）
-- `estimated_delay_minutes: int`: 遅延分数の下限推定。`delay_minutes < 120` なら公式値をそのまま返し、120分以上なら予定発車時刻と位置情報・履歴から求めた候補との最大値を返します。次の停車駅が不明なら公式値を返し、時刻・履歴が足りない候補は使いません。`delay_minutes` や履歴の公式値は変更しません。詳しくは[計算方法と限界](RELIABILITY.md#2時間以上の遅延下限推定)を参照してください
+- `estimated_delay_minutes: int`: 遅延分数の下限推定。`delay_minutes < 120` なら公式値をそのまま返し、120分以上なら予定到着時刻と位置情報・履歴から求めた候補との最大値を返します。次の停車駅が不明なら公式値を返し、時刻・履歴が足りない候補は使いません。`delay_minutes` や履歴の公式値は変更しません。詳しくは[計算方法と限界](RELIABILITY.md#2時間以上の遅延下限推定)を参照してください
 - `delay_text: MultiLang`: 遅延テキスト（「約5分」など各言語で）
 - `train_number: str`: 列車番号 (例: "1051"（号）など)
 - `cars: int`: 車両数
@@ -147,7 +147,7 @@ KHTracker(rate_limit: float = 30, snapshot_dir: str | Path | None = None)
   - 走行中の列車は、停車駅の並びで次の停車駅以降にこの駅があれば含みます。
   - 走行中でない列車は、`was_active` でなく、この駅の予定時刻が、その営業日に最初に位置情報を取れた時刻より後なら含みます（時刻不明なら、その先の時刻が分かっている停車駅で判定し、どれも不明なら含みます）。予定時刻を過ぎても、走り出さないかぎり含み続けます。運転見合わせ中は遅れて来るかもしれず、運休になったかは公式データから分からないためです。予定時刻をどれだけ過ぎたら出さないかは、使う側で決めてください。
 - `fastest_arrivals: dict[StationData, tuple[TrainData | ActiveTrainData, datetime]]`: この駅から乗れる列車（`upcoming_trains`）で、この先の各駅に**最も早く着く列車**とその到着時刻。「〇〇には先着」の表示に使えます。
-  - 乗り換えは考えません。ここでの到着時刻も中身は公式の発車時刻です。ダイヤの予定時刻で、遅延を足しません。
+  - 乗り換えは考えません。到着時刻はダイヤの予定時刻で、遅延を足しません。
   - 時刻不明の停車駅は使いません。到着時刻が同じなら、この駅を先に出る列車を返します。この駅自身はキーに含みません。
     ```python
     station = tracker.stations[18]  # 香里園
@@ -165,7 +165,7 @@ KHTracker(rate_limit: float = 30, snapshot_dir: str | Path | None = None)
 ## StopStationData
 列車の停車・通過駅を表すクラス。train.stop_stations や station.upcoming_trains の戻り値に含まれます。
 - station: StationData: 駅
-- time: Optional[datetime]: 公式の stationDepTime（発車時刻）。始発駅が "-" のときや時刻不明なら None。"-" がないダイヤでは先頭駅の既存の時刻を保持します（[始発時刻の調査](START_TIMES.md)）
+- time: Optional[datetime]: 公式の stationDepTime（予定到着時刻）。始発駅が "-" のときや時刻不明なら None。"-" がないダイヤでは先頭駅の既存の時刻を保持します（[始発時刻の調査](START_TIMES.md)）
 - train: Optional[TrainData]: この停車駅を持つ列車への逆参照。ダイヤ登録済みなら現在の列車を指します
 - is_stop: bool: 停車するかどうか（通過駅ならFalse）
 - is_start: bool: この駅が始発駅かどうか

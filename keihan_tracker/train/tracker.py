@@ -251,7 +251,7 @@ class StationData:
         この駅から乗れる列車（upcoming_trains）で、この先の各駅に最も早く着く列車とその到着時刻。{駅: (列車, 到着時刻)}
         「〇〇には先着」の表示に使う。
         - 乗り換えは考えない（その列車に乗ったまま着く時刻で比べる）
-        - 到着時刻はダイヤの予定時刻で、遅延を足さない（中身は公式の発車時刻。StopStationData.time を参照）
+        - 到着時刻はダイヤの予定時刻で、遅延を足さない（StopStationData.time を参照）
         - 時刻不明の停車駅は使わない。到着時刻が同じなら、この駅を先に出る列車にする
         - この駅自身は含まない
         """
@@ -315,7 +315,7 @@ class StopStationData:
     - is_start: 始発駅か
     - is_stop: 停車駅か
     - station: 駅データ
-    - time: 公式のダイヤの stationDepTime（発車時刻）。"-" の始発駅などは None（datetime）
+    - time: 公式のダイヤの stationDepTime（予定到着時刻）。"-" の始発駅などは None（datetime）
       "-" がないダイヤでは、先頭の停車駅の既存の時刻を保持する
     - train: この停車駅を持つ列車（逆参照）。いつも KHState.trains に今入っている列車を指す
 
@@ -332,7 +332,7 @@ class StopStationData:
     is_final:   bool = False   # 終着駅かどうか
     is_stop:    bool = True    # 停車するかどうか
     station:    StationData
-    time:       Optional[datetime.datetime] = None # 発車時刻（stationDepTime）
+    time:       Optional[datetime.datetime] = None # 予定到着時刻（stationDepTime）
     # 列車が置き換わる（走り出す・運行終了）と付け替える。repr に含めると、列車の repr と循環する
     train:      Optional["TrainData"] = dataclasses.field(default=None, repr=False)
 
@@ -654,7 +654,7 @@ class TrainData:
         text = f'【非アクティブ】{self.train_type.value} {self.destination or "不明"} 行き（{start} 発）\n'
         text += f'{self.train_formation}編成 {"プレミアムカー付き /" if self.has_premiumcar else ""}\n'
 
-        header = ["発車時刻","停車駅"]
+        header = ["到着時刻","停車駅"]
         body:list[list[str]] = []
         for stop in self.stop_stations:
             if stop.time != None:
@@ -892,7 +892,7 @@ class ActiveTrainData(TrainData):
         f'{"プレミアムカー付き /" if self.has_premiumcar else ""}遅延：{self.delay_minutes} 分\n'
         text += f'次の停車駅は【{self.current_or_next_stop or "不明"}駅】\n\n' if not self.stopped_at else f"【{self.stopped_at}駅】に停車中\n\n"
 
-        header = ["発車時刻","停車駅"]
+        header = ["到着時刻","停車駅"]
         body:list[list[str]] = []
         for stop in self.route_stations:
             if stop.time != None:

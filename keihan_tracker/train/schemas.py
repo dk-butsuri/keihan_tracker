@@ -29,7 +29,7 @@
 
 4. 列車ごとのダイヤ（停車駅・時刻表）
    URL: https://www.keihan.co.jp/zaisen-up/startTimeList.json
-   内容: 各列車の停車駅・発車時刻などのダイヤ情報。列車ごとに、どの駅に何時何分に停車するか等が記載されている。
+   内容: 各列車の停車駅・到着時刻などのダイヤ情報。列車ごとに、どの駅に何時何分に停車するか等が記載されている。
    対応クラス: startTimeList > TrainInfo > diaStationInfoObject
 """
 
@@ -232,7 +232,7 @@ class trainPositionList(BaseModel):
 # 1.
 class diaStationInfoObject(BaseModel):
     stationNumber:  str = Field(description="駅ナンバリング2桁+区分1桁。区分は0:通過、1・2:停車（1は時刻が載る主要駅（採時駅？）と思われる）。99は寝屋川信号場")
-    stationDepTime: str = Field(description="00:00の形式。深夜は25時などで表す。出発駅の場合は-（ハイフン）。通過駅と、停車するが時刻不明の駅（ダイヤ乱れ時の運転整理など）は99:99。")
+    stationDepTime: str = Field(description="名前に反して予定到着時刻。00:00の形式。深夜は25時などで表す。始発駅は到着がないので-（ハイフン）。通過駅と、停車するが時刻不明の駅（ダイヤ乱れ時の運転整理など）は99:99。")
     stationNameJp:  str
     stationNameEn:  str
     stationNameZhTw:str

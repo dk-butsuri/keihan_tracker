@@ -24,7 +24,7 @@ asyncio.run(main())
 
 `fetch_pos()` は `FetchResult.UPDATED`（初回・作成時刻が変化）、`UNCHANGED`（位置情報の作成時刻が同じ）、`SKIPPED`（レート制限）を返します。
 `UNCHANGED` でも取得と状態の適用は行います。通信失敗は `httpx.HTTPError`、本文を読めなければ `KeihanAPIError` です。
-時刻の元は公式の発車時刻 `stationDepTime` で、`"-"` の始発駅などは `None` です。
+時刻の元は公式の予定到着時刻 `stationDepTime` で、`"-"` の始発駅などは `None` です。
 
 ## 2. リアルタイム監視（ポーリング）
 
@@ -50,7 +50,7 @@ asyncio.run(main())
 ## 3. 遅延を加味した停車駅の時刻の推定
 
 `tracker.eta(train, station)` は現在時刻（JST）で予測し、`EtaResult(time, reason)` を返します。
-`time` が `None` なら、`reason` で伏せた理由を区別できます。元の時刻は到着ではなく公式の発車時刻です。
+`time` が `None` なら、`reason` で伏せた理由を区別できます。元の時刻は公式の予定到着時刻です。
 
 ```python
 from keihan_tracker import EtaPolicy
