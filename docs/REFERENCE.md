@@ -204,6 +204,14 @@ KHTracker(rate_limit: float = 30, snapshot_dir: str | Path | None = None)
 
 日付は接近情報の作成時刻（`datetimeStr`）に最も近い日を付けます（23:50 の接近情報にある 00:10 の便は翌日）。作成時刻が読めなければ時刻は `None` です。
 
+## BusTimetable / ScheduledBus (手元の時刻表)
+
+`BusTimetable.load(path)` で JSON を読みます（[形式](USAGE.md#通信せず手元の時刻表から出す)）。通信はしません。形式の誤りは `pydantic.ValidationError` です。
+
+- `departures(stop_num=1, *, now=None) -> list[ScheduledBus]`: `now`（タイムゾーンつき。省略時は現在時刻）の分以降に出る、その日の残りの便。時刻順。有効期間外・時刻表にないのりばは `BusTimetableError`（`ValueError` の一種）
+- `day_type(date)`: その日のダイヤ種別（`"weekday"`・`"saturday"`・`"holiday"`）
+- `ScheduledBus`: `route`・`destination`・`via`・`scheduled`（定刻、JST の `datetime`）・`stop_num`。遅れや位置は持たない
+
 ## BusLocationResponse / BusStatePrms (バス)
 バス接近情報のレスポンスモデル。
 

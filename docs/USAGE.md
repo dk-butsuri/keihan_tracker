@@ -152,6 +152,41 @@ asyncio.run(main())
 bus_info = await get_khbus_info("京阪香里園", 1, snapshot_dir="snapshots")
 ```
 
+### 通信せず、手元の時刻表から出す
+`BusTimetable` は、自分で用意した時刻表（JSON）から発車予定を出します。BUS NAVI には接続しません。
+**時刻のデータは同梱していません。** 利用してよい出典から用意してください。BUS NAVI の時刻表の無断転載は規約で禁止されています。
+
+```json
+{
+  "stop_name": "例バス停",
+  "source": "出典と確認した日",
+  "valid_from": "2027-01-04",
+  "valid_until": "2027-03-31",
+  "day_types": {"2027-01-11": "holiday"},
+  "platforms": {
+    "1": [
+      {"route": "A", "destination": "甲行", "via": "",
+       "weekday": ["7:30", "24:10"], "saturday": ["9:00"], "holiday": []}
+    ]
+  }
+}
+```
+
+```python
+from keihan_tracker import BusTimetable
+
+table = BusTimetable.load("bus_timetable.json")
+for bus in table.departures(1):   # のりば番号。その日の残りの便
+    print(bus.route, bus.destination, bus.scheduled.strftime("%H:%M"))
+```
+
+- 時刻は定刻です。遅れ・運休は反映されないので、表示するときは「時刻表の時刻」と分かるようにしてください。
+- 祝日は自動判定しません。祝日や年末年始など、曜日どおりでない日は `day_types` に `weekday`・`saturday`・`holiday`（日曜・祝日）で書きます。
+- 運行のない曜日は `[]` と書きます。省略はエラーです。
+- 「学休期運休」の便は系統に `"school_term_only": true` を付け、授業のある期間を `"school_terms": [{"start": "2027-01-08", "end": "2027-03-10"}]` のように書きます。期間外の日と、期間を書いていないときは返しません。
+- 日付が変わった後の便は、前日の `24:10` のように書きます。
+- 有効期間外と、時刻表にないのりばは `BusTimetableError` です。ダイヤ改正の後に古い時刻を出し続けないためです。
+
 ## 5. 同期版
 
 ```python

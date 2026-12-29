@@ -3,3 +3,4 @@ from .schemas import BusDiagram, BusDiagramStop
 from .client import BusClient
 from .parse import parse_busstate, parse_diagram
 from .arrivals import BusArrival, BusStatus, to_arrivals
+from .timetable import BusTimetable, BusTimetableError, BusTimetableRoute, ScheduledBus
